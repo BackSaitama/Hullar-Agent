@@ -185,6 +185,13 @@ from .extra2           import (odak_engelle, kronometre, uygulama_istatistik,
                                _extract_dikte, _extract_zamanli_mesaj, _extract_discord_mesaj)
 
 
+def open_solver_ui(parameters: dict | None = None) -> str:
+    import threading
+    from .solver_ui import run_ui
+    threading.Thread(target=run_ui, daemon=True).start()
+    return "🔍 Soru çözücü butonu ekranın üst ortasında açıldı."
+
+
 # ── Parametre çıkarıcılar ────────────────────────────────────────────── #
 def _p(**kw): return lambda _: kw          # sabit parametreler
 def _empty(_): return {}                    # parametre yok
@@ -672,6 +679,11 @@ _RULES: list[tuple[list[str], Callable, Callable]] = [
      komut_sil, _extract_sil),
     ([r"\b(komutlar[ıi]m|özel komutlar|komut listesi)\b"],
      komut_liste, _empty),
+
+    # ── Soru çözücü butonu ────────────────────────────────────────────── #
+    ([r"\b(soru çözücü|soru cozucu|çözücü|cozucu)\b.{0,15}\b(aç|baslat|başlat|getir|aktif)\b",
+      r"\b(soru çözme|soru cozme)\b.{0,10}\b(butonu|arayüzü|paneli)\b"],
+     open_solver_ui, _empty),
 
     # ── Yardım / neler yapabilirsin (EN ÖNCE) ─────────────────────────── #
     ([r"\bneler?\s*yapab", r"\bne\s*yapab", r"\byapabildikl", r"\byetenek",
